@@ -98,6 +98,24 @@ ssh -t leao-vps 'cd /opt/leao-painel/api && npm run criar-usuario -- leao@linkst
 O `chmod` do passo 5 não é opcional, pela mesma razão do site: os arquivos saem
 do macOS com modo `600` e o nginx roda como `www-data`.
 
+## Carregar o site no painel
+
+```bash
+cd /opt/leao-painel/api
+sudo -u link npm run semear             # mostra o que faria
+sudo -u link npm run semear -- --gravar # aplica
+```
+
+Lê o **próprio template** e grava no painel os 16 blocos de texto, os 4 projetos
+(com capa, categoria, tecnologias e link), o SEO da home e os dados de contato.
+Nada é digitado no script — é isso que torna o resultado verificável: depois de
+semear, o template renderizado sem banco nenhum e o que o painel publicaria são
+idênticos.
+
+Reexecutar é seguro (conteúdo e SEO por `ON CONFLICT`, projeto casado por slug).
+Se alguém editar o `index.html` à mão, rodar de novo realinha o painel com a
+página.
+
 ## Rotina
 
 - **Editar texto** → Conteúdo → Salvar → **Publicar site**. Salvar guarda o

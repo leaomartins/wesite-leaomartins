@@ -8,7 +8,8 @@
   "scripts": {
     "dev": "node --env-file=.env --watch src/servidor.js",
     "start": "node --env-file=.env src/servidor.js",
-    "criar-usuario": "node --env-file=.env src/scripts/criar-usuario.js"
+    "criar-usuario": "node --env-file=.env src/scripts/criar-usuario.js",
+    "semear": "node --env-file=.env src/scripts/semear.js"
   },
   "dependencies": {
     "@fastify/cookie": "^11.0.2",
