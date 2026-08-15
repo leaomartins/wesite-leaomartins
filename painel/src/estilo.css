@@ -291,20 +291,17 @@ button{font-family:inherit}
 .mascote-respira{
   position:absolute;inset:0;transform-style:preserve-3d;
   transform:rotateX(var(--giro-x,0deg)) rotateY(var(--giro-y,0deg));
-}
-.mascote img{
-  position:absolute;inset:0;width:100%;height:100%;
-  object-fit:contain;object-position:bottom;
-  opacity:0;transition:opacity .3s ease;
-  animation:respirar 4.8s ease-in-out infinite;
-  user-select:none;-webkit-user-drag:none;
 
-  /* As poses são PNG opaco com o fundo da folha embutido, e esse fundo tem um
-     brilho suave atrás do personagem — mais claro que o preto chapado da página.
-     Sem máscara, o retângulo da imagem aparece desenhado na tela.
-     A máscara desvanece só a margem morta: 13% nas laterais e 9% no topo é
-     exatamente onde não há personagem; embaixo fica em 98% porque as patas
-     encostam na base do quadro. */
+  /* As poses são JPEG opaco com o fundo da folha embutido, e esse fundo é mais
+     claro que o preto da página perto do personagem. Sem máscara, o retângulo da
+     imagem aparece desenhado na tela.
+     A máscara mora aqui, no contêiner, e não em cada <img>: durante a fusão há
+     duas imagens empilhadas, e duas máscaras iguais somadas dão borda menos
+     transparente que uma — o retângulo reaparecia só enquanto a troca acontecia.
+     Aplicada uma vez sobre o conjunto, o resultado independe de quantas camadas
+     estão visíveis.
+     Desvanece só a margem morta: 13% nas laterais e 9% no topo é onde não há
+     personagem; embaixo fica em 98%, porque as patas encostam na base. */
   -webkit-mask-image:
     linear-gradient(to right,  transparent 0, #000 13%, #000 87%, transparent 100%),
     linear-gradient(to bottom, transparent 0, #000 9%,  #000 98%, transparent 100%);
@@ -314,11 +311,25 @@ button{font-family:inherit}
     linear-gradient(to bottom, transparent 0, #000 9%,  #000 98%, transparent 100%);
   mask-composite:intersect;
 }
-.mascote img.ativa{opacity:1}
+.mascote img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:contain;object-position:bottom;
+  /* A pose que entra sobe por cima e cresce em opacidade; a que sai fica opaca
+     embaixo até a fusão terminar. Fazer as duas variarem juntas deixava o
+     conjunto semitransparente no meio do caminho, e a troca lia como piscada.
+     A curva é lenta no começo e no fim, para a mudança não ter arranque. */
+  opacity:0;z-index:0;
+  transition:opacity .52s cubic-bezier(.4,0,.2,1);
+  animation:respirar 5.6s ease-in-out infinite;
+  user-select:none;-webkit-user-drag:none;
+}
+.mascote img.ativa{opacity:1;z-index:2}
+/* Sem transição: ela precisa continuar cheia por baixo até a de cima cobrir. */
+.mascote img.saindo{opacity:1;z-index:1;transition:none}
 
 @keyframes respirar{
   0%,100%{transform:translateY(0) scale(1)}
-  50%    {transform:translateY(-1.1%) scale(1.014)}
+  50%    {transform:translateY(-.9%) scale(1.011)}
 }
 
 @keyframes tremer{

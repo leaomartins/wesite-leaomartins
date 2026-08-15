@@ -53,11 +53,11 @@ export function Login ({ aoEntrar }) {
 
   const pose = resolverPose({ fase, campoFoco, verSenha, ponteiroAtivo })
 
-  // A cara de bravo dura ~2,4s e ele volta ao normal; a mensagem de erro fica na
+  // A cara de bravo dura ~3,4s e ele volta ao normal; a mensagem de erro fica na
   // tela até a próxima tentativa, porque quem precisa dela é quem vai reler.
   useEffect(() => {
     if (fase !== 'erro') return
-    const t = setTimeout(() => setFase('ocioso'), 2400)
+    const t = setTimeout(() => setFase('ocioso'), 3400)
     return () => clearTimeout(t)
   }, [fase])
 
@@ -70,9 +70,10 @@ export function Login ({ aoEntrar }) {
     try {
       const { usuario } = await api.post('/api/auth/login', { email, senha })
       setFase('sucesso')
-      // Uma pausa curta para a comemoração ser vista. Mais que isso e o login
-      // começa a parecer lento em vez de simpático.
-      setTimeout(() => aoEntrar(usuario, { recemEntrou: true }), 950)
+      // 1,3s: a fusão entre poses leva ~0,5s, então uma pausa mais curta
+      // navegaria antes de a comemoração terminar de aparecer. O que sobra é
+      // tempo de vê-la — sem chegar a fazer o login parecer lento.
+      setTimeout(() => aoEntrar(usuario, { recemEntrou: true }), 1300)
     } catch (ex) {
       setErro(ex.message)
       setFase('erro')

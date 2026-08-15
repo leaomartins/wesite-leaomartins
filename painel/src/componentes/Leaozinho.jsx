@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 
 /**
  * O Leãozinho, mascote do painel — as 8 poses do sheet oficial, recortadas em
@@ -19,15 +19,53 @@ export const POSES = [
 /** Poses em que ele não olha para o ponteiro — de propósito. */
 const SEM_INCLINACAO = new Set(['senha', 'carregando', 'erro', 'sucesso', 'boas-vindas'])
 
-const LIMITE_GRAUS = 7      // teto do giro: além disso o bitmap 2D denuncia que é plano
-const SUAVIZACAO = 0.12     // quanto do caminho até o alvo se percorre por quadro
+const LIMITE_GRAUS = 8      // teto do giro: além disso o bitmap 2D denuncia que é plano
+const SUAVIZACAO = 0.055    // fração do caminho até o alvo percorrida por quadro
+
+/**
+ * Tempo mínimo que uma pose fica na tela antes de dar lugar à próxima.
+ *
+ * Sem isso, mover e parar o mouse, ou passar de um campo ao outro, dispara
+ * trocas encavaladas e o personagem pisca. Mudanças que chegam dentro da janela
+ * não são perdidas: ficam agendadas, e vale a última.
+ */
+const PERMANENCIA = 460
+const FUSAO = 520           // duração do crossfade; casa com o .mascote img no CSS
 
 export function Leaozinho ({ estado = 'neutro', tamanho = 380, alt = '', ponteiro }) {
   const caixa = useRef(null)
   const atual = useRef({ x: 0, y: 0 })
   const quadro = useRef(0)
 
-  const pose = POSES.includes(estado) ? estado : 'neutro'
+  const pedida = POSES.includes(estado) ? estado : 'neutro'
+
+  // `pose` é o que está na tela; `pedida` é o que o formulário quer mostrar. As
+  // duas se separam para respeitar a permanência mínima.
+  const [pose, setPose] = useState(pedida)
+  const [saindo, setSaindo] = useState(null)
+  const trocadaEm = useRef(0)
+
+  useEffect(() => {
+    if (pedida === pose) return
+
+    const aplicar = () => {
+      trocadaEm.current = Date.now()
+      // A pose que sai continua opaca por baixo durante a fusão. Se ela também
+      // desaparecesse por opacidade, no meio do caminho as duas ficariam
+      // semitransparentes ao mesmo tempo e o conjunto clarearia — é isso que
+      // fazia a troca parecer um piscar em vez de uma dissolução.
+      setSaindo(pose)
+      setPose(pedida)
+      const t = setTimeout(() => setSaindo(null), FUSAO)
+      return () => clearTimeout(t)
+    }
+
+    const espera = PERMANENCIA - (Date.now() - trocadaEm.current)
+    if (espera <= 0) return aplicar()
+
+    const t = setTimeout(aplicar, espera)
+    return () => clearTimeout(t)
+  }, [pedida, pose])
 
   // O ponteiro é um objeto mutável que muda sem re-render — se o alvo fosse
   // calculado aqui no corpo do componente, ele congelaria no valor do último
@@ -93,7 +131,7 @@ export function Leaozinho ({ estado = 'neutro', tamanho = 380, alt = '', ponteir
             alt=""
             aria-hidden="true"
             draggable="false"
-            className={p === pose ? 'ativa' : undefined}
+            className={p === pose ? 'ativa' : p === saindo ? 'saindo' : undefined}
             decoding="async"
             loading="eager"
           />
@@ -126,12 +164,13 @@ export function usarPonteiro (aoMover) {
         retorno.current?.(true)
       }
       clearTimeout(ocioso)
-      // Parado por 2s volta ao neutro — senão ele fica preso na última direção
-      // para sempre depois que a pessoa larga o mouse.
+      // Volta ao neutro só depois de 3,5s parado. Um limiar curto fazia ele
+      // pingar entre atento e neutro a cada pausa da mão — mais troca de pose
+      // do que interação de verdade.
       ocioso = setTimeout(() => {
         ponteiro.current.ativo = false
         retorno.current?.(false)
-      }, 2000)
+      }, 3500)
     }
 
     const sair = () => {
