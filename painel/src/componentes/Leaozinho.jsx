@@ -20,7 +20,7 @@ export const POSES = [
 const SEM_INCLINACAO = new Set(['senha', 'carregando', 'erro', 'sucesso', 'boas-vindas'])
 
 const LIMITE_GRAUS = 8      // teto do giro: além disso o bitmap 2D denuncia que é plano
-const SUAVIZACAO = 0.055    // fração do caminho até o alvo percorrida por quadro
+const SUAVIZACAO = 0.04     // fração do caminho até o alvo percorrida por quadro
 
 /**
  * Tempo mínimo que uma pose fica na tela antes de dar lugar à próxima.
@@ -29,8 +29,17 @@ const SUAVIZACAO = 0.055    // fração do caminho até o alvo percorrida por qu
  * trocas encavaladas e o personagem pisca. Mudanças que chegam dentro da janela
  * não são perdidas: ficam agendadas, e vale a última.
  */
-const PERMANENCIA = 460
-const FUSAO = 520           // duração do crossfade; casa com o .mascote img no CSS
+const PERMANENCIA = 780
+
+/**
+ * Duração do crossfade. Precisa casar com o `transition` de .mascote img no CSS.
+ *
+ * **PERMANENCIA tem de ser maior que FUSAO.** Se uma troca nova puder começar
+ * antes de a anterior terminar, a imagem que estava a meio caminho de aparecer
+ * vira a que sai — e a classe `saindo` a leva a opacidade cheia sem transição,
+ * o que aparece como um salto. Ao mexer nestes números, mexa nos dois.
+ */
+const FUSAO = 760
 
 export function Leaozinho ({ estado = 'neutro', tamanho = 380, alt = '', ponteiro }) {
   const caixa = useRef(null)
@@ -48,6 +57,10 @@ export function Leaozinho ({ estado = 'neutro', tamanho = 380, alt = '', ponteir
   useEffect(() => {
     if (pedida === pose) return
 
+    // Um só registro de temporizador para os dois caminhos: antes, o timeout que
+    // limpa `saindo` escapava da limpeza quando a troca vinha agendada.
+    let limparFusao
+
     const aplicar = () => {
       trocadaEm.current = Date.now()
       // A pose que sai continua opaca por baixo durante a fusão. Se ela também
@@ -56,15 +69,16 @@ export function Leaozinho ({ estado = 'neutro', tamanho = 380, alt = '', ponteir
       // fazia a troca parecer um piscar em vez de uma dissolução.
       setSaindo(pose)
       setPose(pedida)
-      const t = setTimeout(() => setSaindo(null), FUSAO)
-      return () => clearTimeout(t)
+      limparFusao = setTimeout(() => setSaindo(null), FUSAO)
     }
 
     const espera = PERMANENCIA - (Date.now() - trocadaEm.current)
-    if (espera <= 0) return aplicar()
+    const agendado = espera <= 0 ? (aplicar(), null) : setTimeout(aplicar, espera)
 
-    const t = setTimeout(aplicar, espera)
-    return () => clearTimeout(t)
+    return () => {
+      if (agendado) clearTimeout(agendado)
+      clearTimeout(limparFusao)
+    }
   }, [pedida, pose])
 
   // O ponteiro é um objeto mutável que muda sem re-render — se o alvo fosse
@@ -164,13 +178,13 @@ export function usarPonteiro (aoMover) {
         retorno.current?.(true)
       }
       clearTimeout(ocioso)
-      // Volta ao neutro só depois de 3,5s parado. Um limiar curto fazia ele
+      // Volta ao neutro só depois de 4,5s parado. Um limiar curto fazia ele
       // pingar entre atento e neutro a cada pausa da mão — mais troca de pose
       // do que interação de verdade.
       ocioso = setTimeout(() => {
         ponteiro.current.ativo = false
         retorno.current?.(false)
-      }, 3500)
+      }, 4500)
     }
 
     const sair = () => {

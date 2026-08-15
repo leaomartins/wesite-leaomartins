@@ -319,8 +319,9 @@ button{font-family:inherit}
      conjunto semitransparente no meio do caminho, e a troca lia como piscada.
      A curva é lenta no começo e no fim, para a mudança não ter arranque. */
   opacity:0;z-index:0;
-  transition:opacity .52s cubic-bezier(.4,0,.2,1);
-  animation:respirar 5.6s ease-in-out infinite;
+  /* .76s casa com FUSAO em Leaozinho.jsx — mexer aqui pede mexer lá. */
+  transition:opacity .76s cubic-bezier(.4,0,.2,1);
+  animation:respirar 6.4s ease-in-out infinite;
   user-select:none;-webkit-user-drag:none;
 }
 .mascote img.ativa{opacity:1;z-index:2}
