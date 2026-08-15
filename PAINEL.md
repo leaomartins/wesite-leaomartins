@@ -143,10 +143,40 @@ por prefixo `/24`, guardada em cache.
 
 É por isso que a página não pede consentimento de cookie: não há nenhum.
 
+## O leãozinho
+
+As 8 poses vivem em `painel/public/mascote/*.jpg`, recortadas da folha
+"Guia de Expressões do Leãozinho" e normalizadas em 300×400 com o personagem
+ancorado na base — se os quadros tivessem alturas diferentes, ele saltaria de
+tamanho a cada troca de estado.
+
+JPEG e não PNG: são renders 3D, formato em que o PNG custava 180 KB por pose
+(1,8 MB só de tela de login) contra 39 KB aqui. Alfa não faz falta porque o
+fundo da folha é chapado — o `.login` usa exatamente a mesma cor (`#02110E`,
+medida na borda das poses) e uma máscara CSS desvanece a margem morta do quadro.
+
+A hierarquia de estados está em `resolverPose()`, em `painel/src/paginas/Login.jsx`:
+
+```
+sucesso > erro > carregando > senha > digitando > seguindo > neutro
+```
+
+Ela existe para as animações não brigarem: mexer o mouse durante `senha` não faz
+ele espiar, e nada no formulário muda o personagem durante `carregando`.
+
+Para trocar uma pose, basta substituir o `.jpg` mantendo 300×400 — o cache do
+nginx é de um dia com revalidação justamente para isso propagar.
+
+**O que falta:** piscar. Exigiria um quadro de olhos fechados na mesma pose do
+`neutro`, que a folha não tem. Reaproveitar o `carregando` não serve: ali a
+cabeça está baixa, e o crossfade lê como aceno, não como piscada. Com o arquivo
+`neutro-piscando.jpg` em mãos, é acrescentar a pose em `POSES` e um temporizador.
+
 ## O que ainda não existe
 
 - **Blog/Artigos, Mídia e Integrações** — as três seções do plano original que
   ficaram para depois. As tabelas `media` e `config` já existem no schema.
+- **Piscada do mascote** — depende de um quadro novo; veja a seção acima.
 - **2FA** — a coluna `totp_secret` está no schema, o fluxo não foi escrito.
 - **Links de WhatsApp e telefone do site** — continuam no `index.html`.
 - **Cartões de serviço, passos do processo, lista de clientes e perguntas do

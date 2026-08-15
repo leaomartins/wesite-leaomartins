@@ -1,56 +1,103 @@
-import { useState } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { api } from '../lib/api.js'
 import { Marca } from '../componentes/Marca.jsx'
-import { Leaozinho } from '../componentes/Leaozinho.jsx'
-import { Aviso } from '../componentes/ui.jsx'
+import { Leaozinho, usarPonteiro } from '../componentes/Leaozinho.jsx'
 
 /**
- * O mascote reage ao formulario, nos estados do sheet: acompanha enquanto voce
- * digita o usuario, tapa os olhos no campo de senha, fica bravo quando a senha
- * erra, espera enquanto envia. E o unico enfeite do painel — e ainda assim ele
- * comunica estado real, nao decora.
+ * Máquina de estados do mascote.
+ *
+ * A ordem é a hierarquia, e ela existe para as animações não brigarem: mexer o
+ * mouse durante `senha` não pode fazer ele espiar, e nada que aconteça no
+ * formulário muda o personagem durante `carregando`.
+ *
+ *   sucesso > erro > carregando > senha > digitando > seguindo > neutro
+ *
+ * Uma exceção deliberada: com "mostrar senha" ligado, ele sai de trás da pata e
+ * usa a pose de olhar de lado — se você decidiu expor a senha na tela, o gesto
+ * de proteger virou mentira.
  */
-function estadoDoMascote ({ campo, enviando, erro }) {
-  if (enviando) return 'carregando'
-  if (erro) return 'erro'
-  if (campo === 'senha') return 'senha'
-  if (campo === 'email') return 'digitando'
+function resolverPose ({ fase, campoFoco, verSenha, ponteiroAtivo }) {
+  if (fase === 'sucesso') return 'sucesso'
+  if (fase === 'erro') return 'erro'
+  if (fase === 'carregando') return 'carregando'
+  if (campoFoco === 'senha') return verSenha ? 'seguindo' : 'senha'
+  if (campoFoco === 'email') return 'digitando'
+  if (ponteiroAtivo) return 'seguindo'
   return 'neutro'
+}
+
+const LEGENDA = {
+  neutro: 'Leãozinho, o mascote, sentado e atento',
+  seguindo: 'Leãozinho acompanhando o cursor',
+  digitando: 'Leãozinho acompanhando o preenchimento',
+  senha: 'Leãozinho cobrindo os olhos para não ver sua senha',
+  erro: 'Leãozinho com expressão de erro',
+  carregando: 'Leãozinho aguardando, de olhos fechados',
+  sucesso: 'Leãozinho comemorando o login',
 }
 
 export function Login ({ aoEntrar }) {
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
   const [verSenha, setVerSenha] = useState(false)
-  const [campo, setCampo] = useState(null)
-  const [enviando, setEnviando] = useState(false)
+  const [campoFoco, setCampoFoco] = useState(null)
+  const [fase, setFase] = useState('ocioso')
   const [erro, setErro] = useState(null)
+  const [ponteiroAtivo, setPonteiroAtivo] = useState(false)
+  const [tremendo, setTremendo] = useState(false)
+  const campoSenha = useRef(null)
 
-  async function enviar (e) {
-    e.preventDefault()
+  // O hook avisa só quando o ponteiro entra ou sai de atividade — o movimento em
+  // si não passa pelo React.
+  const ponteiro = usarPonteiro(setPonteiroAtivo)
+
+  const pose = resolverPose({ fase, campoFoco, verSenha, ponteiroAtivo })
+
+  // A cara de bravo dura ~2,4s e ele volta ao normal; a mensagem de erro fica na
+  // tela até a próxima tentativa, porque quem precisa dela é quem vai reler.
+  useEffect(() => {
+    if (fase !== 'erro') return
+    const t = setTimeout(() => setFase('ocioso'), 2400)
+    return () => clearTimeout(t)
+  }, [fase])
+
+  async function enviar (ev) {
+    ev.preventDefault()
+    if (fase === 'carregando') return
     setErro(null)
-    setEnviando(true)
+    setFase('carregando')
+
     try {
       const { usuario } = await api.post('/api/auth/login', { email, senha })
-      aoEntrar(usuario)
+      setFase('sucesso')
+      // Uma pausa curta para a comemoração ser vista. Mais que isso e o login
+      // começa a parecer lento em vez de simpático.
+      setTimeout(() => aoEntrar(usuario, { recemEntrou: true }), 950)
     } catch (ex) {
       setErro(ex.message)
+      setFase('erro')
       setSenha('')
-    } finally {
-      setEnviando(false)
+      setTremendo(true)
+      setTimeout(() => setTremendo(false), 500)
+      // Devolve o foco para a senha: é o campo que a pessoa vai refazer.
+      campoSenha.current?.focus()
     }
   }
+
+  const carregando = fase === 'carregando' || fase === 'sucesso'
 
   return (
     <div className="login">
       <div className="login-arte">
-        <Leaozinho estado={estadoDoMascote({ campo, enviando, erro })} tamanho={430} />
+        <div className="login-palco">
+          <Leaozinho estado={pose} tamanho={360} ponteiro={ponteiro} alt={LEGENDA[pose]} />
+        </div>
         <div className="risco" />
         <h2>Bem-vindo <span>de volta!</span></h2>
         <p>Acesse seu painel e gerencie tudo com inteligência e praticidade.</p>
       </div>
 
-      <form className="login-caixa" onSubmit={enviar}>
+      <form className={`login-caixa ${tremendo ? 'treme' : ''}`} onSubmit={enviar}>
         <div className="cabeca">
           <Marca tamanho={56} rosto="var(--superficie)" />
           <div className="nome">LEÃO <span>MARTINS</span></div>
@@ -58,17 +105,25 @@ export function Login ({ aoEntrar }) {
           <p>Entre para acessar seu painel.</p>
         </div>
 
-        <Aviso tipo="erro">{erro}</Aviso>
+        {/* O mascote em versão pequena, acima do formulário, é o que aparece no
+            celular — lá a coluna de arte some, e sem isso o login perderia o
+            personagem justamente onde a maioria acessa. */}
+        <div className="login-mascote-movel">
+          <Leaozinho estado={pose} tamanho={132} ponteiro={ponteiro} alt={LEGENDA[pose]} />
+        </div>
+
+        {erro && <div className="aviso erro" role="alert">{erro}</div>}
+        {fase === 'sucesso' && <div className="aviso ok" role="status">Login realizado! Abrindo seu painel…</div>}
 
         <div className="campo">
           <label htmlFor="email">E-mail</label>
           <input
             id="email" type="email" autoComplete="username" required
             placeholder="Digite seu e-mail"
-            value={email}
+            value={email} disabled={carregando}
             onChange={(e) => setEmail(e.target.value)}
-            onFocus={() => setCampo('email')}
-            onBlur={() => setCampo(null)}
+            onFocus={() => setCampoFoco('email')}
+            onBlur={() => setCampoFoco((c) => (c === 'email' ? null : c))}
           />
         </div>
 
@@ -76,17 +131,23 @@ export function Login ({ aoEntrar }) {
           <label htmlFor="senha">Senha</label>
           <div className="com-botao">
             <input
-              id="senha" type={verSenha ? 'text' : 'password'}
+              id="senha" ref={campoSenha}
+              type={verSenha ? 'text' : 'password'}
               autoComplete="current-password" required
               placeholder="Digite sua senha"
-              value={senha}
+              value={senha} disabled={carregando}
               onChange={(e) => setSenha(e.target.value)}
-              onFocus={() => setCampo('senha')}
-              onBlur={() => setCampo(null)}
+              onFocus={() => setCampoFoco('senha')}
+              onBlur={() => setCampoFoco((c) => (c === 'senha' ? null : c))}
             />
             <button
               type="button" className="olho"
               aria-label={verSenha ? 'Ocultar senha' : 'Mostrar senha'}
+              aria-pressed={verSenha}
+              // onMouseDown preventDefault: sem isso o clique tira o foco do
+              // campo, o mascote volta para neutro e a brincadeira de espiar
+              // nunca chega a aparecer.
+              onMouseDown={(e) => e.preventDefault()}
               onClick={() => setVerSenha((v) => !v)}
             >
               <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" strokeWidth="1.7">
@@ -96,10 +157,18 @@ export function Login ({ aoEntrar }) {
               </svg>
             </button>
           </div>
+          {campoFoco === 'senha' && (
+            <span className="dica-mascote">
+              {verSenha
+                ? 'Ele está espiando — sua senha está visível na tela.'
+                : 'O leãozinho tapou os olhos. Sua senha é sua.'}
+            </span>
+          )}
         </div>
 
-        <button className="btn btn-primario" style={{ width: '100%' }} disabled={enviando}>
-          {enviando ? 'Entrando…' : 'Entrar'}
+        <button className="btn btn-primario" style={{ width: '100%' }} disabled={carregando}>
+          {fase === 'carregando' ? 'Entrando…' : fase === 'sucesso' ? 'Tudo certo!' : 'Entrar'}
+          {fase === 'carregando' && <span className="girando" aria-hidden="true" />}
         </button>
 
         <div className="rodape">
@@ -107,9 +176,7 @@ export function Login ({ aoEntrar }) {
             <rect x="4" y="10" width="16" height="10" rx="2" />
             <path d="M8 10V7.5a4 4 0 0 1 8 0V10" />
           </svg>
-          <span>
-            A sessão dura 14 dias e fica registrada em Segurança, com IP e dispositivo.
-          </span>
+          <span>A sessão dura 14 dias e fica registrada em Segurança, com IP e dispositivo.</span>
         </div>
       </form>
     </div>

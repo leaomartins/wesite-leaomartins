@@ -20,6 +20,9 @@ export function App () {
   // esta autenticado.
   const [usuario, setUsuario] = useState(null)
   const [contadores, setContadores] = useState({})
+  // Só é verdade na primeira tela depois do login — a recepção do leãozinho não
+  // deve reaparecer a cada vez que você volta para a Visão geral.
+  const [recemEntrou, setRecemEntrou] = useState(false)
 
   useEffect(() => {
     api.get('/api/auth/eu')
@@ -37,16 +40,22 @@ export function App () {
   async function sair () {
     await api.post('/api/auth/logout').catch(() => {})
     setUsuario(false)
+    setRecemEntrou(false)
+  }
+
+  function entrar (novo, { recemEntrou: recem } = {}) {
+    setRecemEntrou(!!recem)
+    setUsuario(novo)
   }
 
   if (usuario === null) return <Carregando texto="Abrindo o painel…" />
-  if (usuario === false) return <Login aoEntrar={setUsuario} />
+  if (usuario === false) return <Login aoEntrar={entrar} />
 
   return (
     <BrowserRouter>
       <Routes>
         <Route element={<Layout usuario={usuario} contadores={contadores} aoSair={sair} />}>
-          <Route index element={<Visao usuario={usuario} />} />
+          <Route index element={<Visao usuario={usuario} recemEntrou={recemEntrou} />} />
           <Route path="projetos" element={<Projetos />} />
           <Route path="conteudo" element={<Conteudo />} />
           <Route path="leads" element={<Leads />} />

@@ -23,7 +23,7 @@ const NOME_ENTIDADE = {
   ecossistema: 'um sistema do ecossistema',
 }
 
-export function Visao ({ usuario }) {
+export function Visao ({ usuario, recemEntrou }) {
   const [dados, setDados] = useState(null)
   const [erro, setErro] = useState(null)
 
@@ -35,8 +35,8 @@ export function Visao ({ usuario }) {
   if (!dados) return <Carregando />
 
   const { cards, serie, paginas, atividade, projetos, ecossistema } = dados
-  const recado = recadoDoDia(cards)
   const primeiroNome = usuario?.nome?.split(' ')[0] ?? 'Leão'
+  const recado = recadoDoDia(cards, { recemEntrou, primeiroNome })
 
   return (
     <>

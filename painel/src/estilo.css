@@ -237,13 +237,22 @@ button{font-family:inherit}
 
 /* ----------------------------------------------------------------- login */
 
+/* O fundo do login é o mesmo #010D0C da folha de expressões do mascote. As poses
+   são PNG com esse fundo embutido, e igualar a página faz o retângulo da imagem
+   sumir — sem máscara, que cortaria patas, orelhas e a ponta da juba. */
 .login{
   min-height:100vh;display:grid;grid-template-columns:1fr 1fr;
   align-items:center;gap:40px;padding:40px;
-  background:radial-gradient(1100px 700px at 12% 45%, rgba(22,192,138,.07), transparent 65%), var(--fundo);
+  /* Fundo chapado e igual ao da folha de expressões, medido na borda das poses
+     (#02110E) e não no canto — o canto é mais escuro que o resto da moldura, e
+     casar pelo canto deixava um retângulo claro visível em volta do leão.
+     Nada de gradiente aqui: o PNG é opaco, não recebe o degradê da página, e
+     qualquer clareamento no fundo redesenha a borda da imagem. */
+  background:#02110E;
 }
-.login-arte{display:flex;flex-direction:column;justify-content:center;gap:26px;padding-left:5%}
-.login-arte .mascote{width:min(430px,80%)}
+.login-arte{display:flex;flex-direction:column;justify-content:center;gap:22px;padding-left:5%}
+.login-palco{display:flex;justify-content:center;margin-bottom:4px}
+.login-mascote-movel{display:none}
 .login-arte h2{font-size:2rem}
 .login-arte h2 span{color:var(--acento)}
 .login-arte p{color:var(--fraco);max-width:34ch;margin:0}
@@ -275,8 +284,71 @@ button{font-family:inherit}
 
 /* --------------------------------------------------------------- mascote */
 
+/* Duas camadas de propósito: a inclinação vive no .mascote-respira (transform
+   escrito pelo requestAnimationFrame) e a respiração nas <img> (keyframes).
+   Na mesma camada, a animação sobrescreveria o transform do laço a cada quadro. */
+.mascote{position:relative;perspective:900px;flex:none}
+.mascote-respira{
+  position:absolute;inset:0;transform-style:preserve-3d;
+  transform:rotateX(var(--giro-x,0deg)) rotateY(var(--giro-y,0deg));
+}
+.mascote img{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:contain;object-position:bottom;
+  opacity:0;transition:opacity .3s ease;
+  animation:respirar 4.8s ease-in-out infinite;
+  user-select:none;-webkit-user-drag:none;
+
+  /* As poses são PNG opaco com o fundo da folha embutido, e esse fundo tem um
+     brilho suave atrás do personagem — mais claro que o preto chapado da página.
+     Sem máscara, o retângulo da imagem aparece desenhado na tela.
+     A máscara desvanece só a margem morta: 13% nas laterais e 9% no topo é
+     exatamente onde não há personagem; embaixo fica em 98% porque as patas
+     encostam na base do quadro. */
+  -webkit-mask-image:
+    linear-gradient(to right,  transparent 0, #000 13%, #000 87%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 9%,  #000 98%, transparent 100%);
+  -webkit-mask-composite:source-in;
+  mask-image:
+    linear-gradient(to right,  transparent 0, #000 13%, #000 87%, transparent 100%),
+    linear-gradient(to bottom, transparent 0, #000 9%,  #000 98%, transparent 100%);
+  mask-composite:intersect;
+}
+.mascote img.ativa{opacity:1}
+
+@keyframes respirar{
+  0%,100%{transform:translateY(0) scale(1)}
+  50%    {transform:translateY(-1.1%) scale(1.014)}
+}
+
+@keyframes tremer{
+  0%,100%{transform:translateX(0)}
+  18%{transform:translateX(-8px)}  38%{transform:translateX(7px)}
+  58%{transform:translateX(-4px)}  78%{transform:translateX(3px)}
+}
+.login-caixa.treme{animation:tremer .5s ease}
+
+@keyframes girar{to{transform:rotate(360deg)}}
+.girando{
+  width:14px;height:14px;border-radius:50%;
+  border:2px solid rgba(10,31,23,.3);border-top-color:var(--acento-texto);
+  animation:girar .7s linear infinite;
+}
+
+.dica-mascote{
+  display:block;margin-top:-8px;font-size:.79rem;color:var(--acento);
+  animation:surgir .25s ease;
+}
+@keyframes surgir{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+
+/* Mascote pequeno do dashboard. Aqui o fundo da folha não casa com a superfície
+   do cartão, então ele vira um quadro arredondado — o retângulo passa a ser
+   deliberado em vez de acidental. */
 .leaozinho{display:flex;align-items:center;gap:16px}
-.leaozinho img,.leaozinho svg{width:76px;height:76px;flex:0 0 76px}
+.leaozinho .mascote{
+  border-radius:16px;overflow:hidden;background:#010D0C;
+  border:1px solid var(--linha);
+}
 .leaozinho .fala{
   background:var(--superficie-2);border:1px solid var(--linha);
   border-radius:14px;padding:12px 16px;position:relative;
@@ -303,9 +375,15 @@ button{font-family:inherit}
   .lateral .menu{flex-direction:row;flex-wrap:wrap}
   .menu-grupo{display:none}
   .conteudo{padding:22px 18px 50px}
+  .grade-4{grid-template-columns:1fr}
+
+  /* No celular a coluna de arte sai e o mascote sobe para dentro do cartão, em
+     tamanho menor. Ele continua reagindo — os estados vêm do foco dos campos e
+     do envio, que existem no toque; só a inclinação por ponteiro fica de fora. */
   .login{grid-template-columns:1fr;padding:24px}
   .login-arte{display:none}
-  .grade-4{grid-template-columns:1fr}
+  .login-mascote-movel{display:flex;justify-content:center;margin:-6px 0 18px}
+  .login-caixa{padding:28px 22px}
 }
 @media (prefers-reduced-motion: reduce){
   *{transition:none!important;animation:none!important}
