@@ -114,7 +114,17 @@ export function renderizar (template, dados) {
     const itens = buscar(dados, chave)
     const molde = cont.querySelector('[data-cms-item]')
     if (!molde) continue
-    if (!Array.isArray(itens)) { molde.removeAttribute('data-cms-item'); continue }
+
+    // Lista vazia mantem o que esta no template, pela mesma regra do campo de
+    // texto em branco: vazio quer dizer "usa o padrao", nao "apaga".
+    //
+    // Sem isso, publicar antes de cadastrar o primeiro projeto trocaria os
+    // quatro cases reais por uma secao vazia — e o unico aviso seria o site no
+    // ar. Para tirar um projeto da vitrine existe o status 'rascunho'.
+    if (!Array.isArray(itens) || itens.length === 0) {
+      molde.removeAttribute('data-cms-item')
+      continue
+    }
 
     const html = itens.map((item) => {
       const c = parse(molde.toString()).firstChild
@@ -137,6 +147,18 @@ export function renderizar (template, dados) {
   }
 
   for (const no of doc.querySelectorAll('[data-cms-attr]')) aplicarAttr(no, dados)
+
+  // Varredura final: nenhum data-cms sobrevive na pagina publicada.
+  //
+  // Os passos acima removem a anotacao de cada no que processam, mas nem todo no
+  // e processado — o molde de uma lista que caiu no padrao, por exemplo, fica
+  // inteiro no lugar com os data-cms-campo dos filhos. Sem esta limpeza, a
+  // marcacao interna do painel vaza para o HTML que vai ao ar.
+  const ANOTACOES = ['data-cms', 'data-cms-lista', 'data-cms-item',
+    'data-cms-campo', 'data-cms-attr', 'data-cms-se']
+  for (const attr of ANOTACOES) {
+    for (const no of doc.querySelectorAll(`[${attr}]`)) no.removeAttribute(attr)
+  }
 
   return doc.toString()
 }
