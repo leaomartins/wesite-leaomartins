@@ -4,16 +4,19 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="color-scheme" content="light dark" />
-<title>Leão Martins | Software sob medida, sites e consultoria de TI</title>
-<meta name="description" content="Desenvolvedor e consultor de TI. Transformo processo manual e planilha em software que sua equipe usa de verdade — do diagnóstico à evolução. Baseado em MS, atendo todo o Brasil." />
+<!-- Os atributos data-cms marcam o que o painel pode reescrever. O texto escrito
+     aqui e o valor padrao: sem banco, sem painel e sem publicacao, esta pagina
+     continua abrindo e renderizando exatamente como esta. Ver api/src/lib/render.js. -->
+<title data-cms="seo.titulo">Leão Martins | Software sob medida, sites e consultoria de TI</title>
+<meta name="description" data-cms="seo.descricao" content="Desenvolvedor e consultor de TI. Transformo processo manual e planilha em software que sua equipe usa de verdade — do diagnóstico à evolução. Baseado em MS, atendo todo o Brasil." />
 <meta name="author" content="Leão Martins" />
 <meta name="robots" content="index, follow" />
 <link rel="canonical" href="https://leaomartins.com.br/" />
 <meta property="og:type" content="website" />
 <meta property="og:locale" content="pt_BR" />
 <meta property="og:site_name" content="Leão Martins" />
-<meta property="og:title" content="Leão Martins | Software sob medida, sites e consultoria de TI" />
-<meta property="og:description" content="Software que resolve o problema certo do seu negócio. Do diagnóstico à evolução, com atendimento direto do desenvolvedor." />
+<meta property="og:title" data-cms="seo.og_titulo" content="Leão Martins | Software sob medida, sites e consultoria de TI" />
+<meta property="og:description" data-cms="seo.og_descricao" content="Software que resolve o problema certo do seu negócio. Do diagnóstico à evolução, com atendimento direto do desenvolvedor." />
 <meta property="og:url" content="https://leaomartins.com.br/" />
 <meta property="og:image" content="https://leaomartins.com.br/og-image.png" />
 <meta property="og:image:width" content="1200" />
@@ -261,6 +264,39 @@
   .final p{color:rgba(231,236,234,.75);font-size:1.12rem;max-width:52ch;margin:18px auto 32px}
   .final .hero-cta{justify-content:center}
 
+  /* Formulario de contato. Existe para quem chega fora do horario ou nao quer
+     abrir conversa na hora — o WhatsApp continua sendo o caminho principal. */
+  .form-alt{
+    display:flex;align-items:center;gap:14px;
+    max-width:420px;margin:32px auto 26px;
+    color:rgba(231,236,234,.5);font-size:.86rem;
+  }
+  .form-alt::before,.form-alt::after{content:"";flex:1;height:1px;background:rgba(231,236,234,.16)}
+  .lead-form{max-width:520px;margin:0 auto;text-align:left}
+  .lead-form .linha{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .lead-form label{
+    display:block;font-size:.84rem;font-weight:600;color:rgba(231,236,234,.9);
+    margin-bottom:6px;font-family:'Sora',sans-serif;
+  }
+  .lead-form input,.lead-form textarea{
+    width:100%;background:rgba(255,255,255,.06);
+    border:1px solid rgba(231,236,234,.18);border-radius:10px;
+    padding:11px 13px;color:#fff;font-family:inherit;font-size:.95rem;
+    margin-bottom:14px;
+  }
+  .lead-form textarea{min-height:88px;resize:vertical}
+  .lead-form input::placeholder,.lead-form textarea::placeholder{color:rgba(231,236,234,.42)}
+  .lead-form input:focus,.lead-form textarea:focus{outline:2px solid var(--accent);outline-offset:1px;border-color:transparent}
+  .lead-form button{width:100%;justify-content:center}
+  /* Campo isca: escondido de quem enxerga e de quem usa leitor de tela, mas
+     visivel para o robo que preenche tudo. Nao usa display:none — parte dos
+     bots ignora campo com display:none justamente por saber desse truque. */
+  .lead-form .isca{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+  .form-aviso{margin:14px 0 0;font-size:.92rem;text-align:center}
+  .form-aviso.ok{color:#7FE3BB}
+  .form-aviso.erro{color:#FFB4B4}
+  @media (max-width:560px){ .lead-form .linha{grid-template-columns:1fr} }
+
   /* ---------- Footer ---------- */
   footer{background:var(--panel);color:rgba(231,236,234,.7);padding:52px 0 30px}
   .foot-grid{display:flex;justify-content:space-between;flex-wrap:wrap;gap:30px;padding-bottom:32px;border-bottom:1px solid rgba(255,255,255,.08)}
@@ -329,9 +365,11 @@
 <section class="hero" id="inicio">
   <div class="wrap hero-grid">
     <div>
-      <span class="eyebrow">Desenvolvimento • Sites • Consultoria de TI</span>
-      <h1>Software sob medida que resolve o <u>problema certo</u> do seu negócio.</h1>
-      <p class="lead">Transformo processo manual, planilha bagunçada e sistema travado em uma ferramenta que sua equipe usa de verdade — do diagnóstico à evolução, com atendimento direto do desenvolvedor.</p>
+      <span class="eyebrow" data-cms="hero.chapeu">Desenvolvimento • Sites • Consultoria de TI</span>
+      <!-- No painel este titulo se escreve com __destaque__ em volta das palavras
+           que recebem o sublinhado verde; o render devolve o <u>. -->
+      <h1 data-cms="hero.titulo">Software sob medida que resolve o <u>problema certo</u> do seu negócio.</h1>
+      <p class="lead" data-cms="hero.texto">Transformo processo manual, planilha bagunçada e sistema travado em uma ferramenta que sua equipe usa de verdade — do diagnóstico à evolução, com atendimento direto do desenvolvedor.</p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="https://wa.me/5567993103403?text=Ol%C3%A1%2C%20Le%C3%A3o!%20Quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.2-1.7-.9-2-1-.3-.1-.5-.2-.6.2-.2.3-.7.9-.8 1-.2.2-.3.2-.6.1-.3-.2-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.5-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.2-.6-1.5-.9-2-.2-.5-.4-.4-.6-.5H6c-.2 0-.5.1-.7.3-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 5 4.3.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.6.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 2A10 10 0 0 0 3.5 17.2L2 22l4.9-1.5A10 10 0 1 0 12 2z"/></svg>
@@ -343,8 +381,8 @@
 
     <aside class="hero-card">
       <svg class="mark mark-lg" aria-hidden="true"><use href="#lion"/></svg>
-      <h3>Atendimento direto, sem intermediário</h3>
-      <p>Você conversa com quem desenvolve — do primeiro contato à entrega.</p>
+      <h3 data-cms="hero.cartao_titulo">Atendimento direto, sem intermediário</h3>
+      <p data-cms="hero.cartao_texto">Você conversa com quem desenvolve — do primeiro contato à entrega.</p>
       <ul class="facts">
         <li>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.3-7-11a7 7 0 0 1 14 0c0 5.7-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg>
@@ -389,8 +427,8 @@
 <section id="servicos">
   <div class="wrap">
     <div class="sec-head">
-      <span class="eyebrow">O que eu faço</span>
-      <h2>Serviços pensados para negócios que querem organizar e crescer com tecnologia.</h2>
+      <span class="eyebrow" data-cms="servicos.chapeu">O que eu faço</span>
+      <h2 data-cms="servicos.titulo">Serviços pensados para negócios que querem organizar e crescer com tecnologia.</h2>
     </div>
     <div class="cards">
 
@@ -471,23 +509,27 @@
 <section id="trabalhos">
   <div class="wrap">
     <div class="sec-head">
-      <span class="eyebrow">Trabalhos</span>
-      <h2>Projetos reais falam mais alto que promessas.</h2>
+      <span class="eyebrow" data-cms="trabalhos.chapeu">Trabalhos</span>
+      <h2 data-cms="trabalhos.titulo">Projetos reais falam mais alto que promessas.</h2>
     </div>
 
-    <div class="cases">
+    <!-- O primeiro .case e o molde: o painel o repete uma vez por projeto
+         publicado e descarta os outros tres. Os cartoes abaixo do primeiro
+         existem para a pagina continuar completa sem o painel. -->
+    <div class="cases" data-cms-lista="projetos">
 
-      <article class="case">
+      <article class="case" data-cms-item>
         <div class="case-cover">
-          <span class="cname">Peixuxo</span>
-          <span class="cdom">peixuxo.com.br</span>
+          <span class="cname" data-cms-campo="cliente">Peixuxo</span>
+          <span class="cdom" data-cms-campo="capa_sub">peixuxo.com.br</span>
         </div>
         <div class="case-body">
-          <span class="case-tag">Software sob medida • IoT</span>
-          <h3>Gestão de piscicultura com sensores no tanque</h3>
-          <p>Criação de peixe controlada em caderno e planilha não mostra o que está acontecendo na água. Desenvolvi a plataforma completa — aplicativo de campo, painel administrativo e portal de parceiros — junto com o firmware dos sensores que leem o tanque e enviam a leitura direto para o sistema.</p>
-          <div class="stack"><span>Vue + Quasar</span><span>NestJS</span><span>PostgreSQL</span><span>Firmware C/C++</span></div>
-          <a class="case-link" href="https://peixuxo.com.br" target="_blank" rel="noopener">
+          <span class="case-tag" data-cms-campo="categoria">Software sob medida • IoT</span>
+          <h3 data-cms-campo="titulo">Gestão de piscicultura com sensores no tanque</h3>
+          <p data-cms-campo="solucao">Criação de peixe controlada em caderno e planilha não mostra o que está acontecendo na água. Desenvolvi a plataforma completa — aplicativo de campo, painel administrativo e portal de parceiros — junto com o firmware dos sensores que leem o tanque e enviam a leitura direto para o sistema.</p>
+          <!-- O primeiro <span> da .stack e o molde de uma tag de tecnologia. -->
+          <div class="stack" data-cms-campo="tecnologias"><span>Vue + Quasar</span><span>NestJS</span><span>PostgreSQL</span><span>Firmware C/C++</span></div>
+          <a class="case-link" data-cms-se="link" data-cms-attr="href=link" href="https://peixuxo.com.br" target="_blank" rel="noopener">
             Ver o projeto
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>
           </a>
@@ -545,9 +587,9 @@
 <section class="testi" id="clientes">
   <div class="wrap">
     <div class="sec-head">
-      <span class="eyebrow">Clientes</span>
-      <h2>Operações que rodam com o meu trabalho todo dia.</h2>
-      <p>Sites, sistemas e infraestrutura em produção — não é portfólio de gaveta.</p>
+      <span class="eyebrow" data-cms="clientes.chapeu">Clientes</span>
+      <h2 data-cms="clientes.titulo">Operações que rodam com o meu trabalho todo dia.</h2>
+      <p data-cms="clientes.texto">Sites, sistemas e infraestrutura em produção — não é portfólio de gaveta.</p>
     </div>
 
     <div class="clients">
@@ -584,7 +626,7 @@
   <div class="wrap">
     <div class="sec-head" style="margin-left:auto;margin-right:auto;text-align:center">
       <span class="eyebrow" style="justify-content:center">Dúvidas frequentes</span>
-      <h2>Antes de chamar no WhatsApp</h2>
+      <h2 data-cms="faq.titulo">Antes de chamar no WhatsApp</h2>
     </div>
     <div class="faq">
       <div class="qa">
@@ -614,8 +656,8 @@
 <!-- ================= FINAL CTA ================= -->
 <section class="final" id="contato">
   <div class="wrap">
-    <h2>Vamos conversar sobre o seu projeto?</h2>
-    <p>Me conte o que você precisa resolver. Eu retorno com um caminho claro e uma estimativa — sem compromisso.</p>
+    <h2 data-cms="final.titulo">Vamos conversar sobre o seu projeto?</h2>
+    <p data-cms="final.texto">Me conte o que você precisa resolver. Eu retorno com um caminho claro e uma estimativa — sem compromisso.</p>
     <div class="hero-cta">
       <a class="btn btn-onink" href="https://wa.me/5567993103403?text=Ol%C3%A1%2C%20Le%C3%A3o!%20Quero%20conversar%20sobre%20um%20projeto." target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.5 14.4c-.3-.2-1.7-.9-2-1-.3-.1-.5-.2-.6.2-.2.3-.7.9-.8 1-.2.2-.3.2-.6.1-.3-.2-1.2-.5-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6l.5-.5c.1-.2.2-.3.3-.5.1-.2 0-.4 0-.5 0-.2-.6-1.5-.9-2-.2-.5-.4-.4-.6-.5H6c-.2 0-.5.1-.7.3-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.1 5 4.3.7.3 1.2.5 1.7.6.7.2 1.3.2 1.8.1.6-.1 1.7-.7 1.9-1.4.2-.6.2-1.2.2-1.4-.1-.1-.3-.2-.6-.3zM12 2A10 10 0 0 0 3.5 17.2L2 22l4.9-1.5A10 10 0 1 0 12 2z"/></svg>
@@ -623,6 +665,31 @@
       </a>
       <a class="btn btn-onink-ghost" href="tel:+5567993103403">(67) 99310-3403</a>
     </div>
+
+    <div class="form-alt">ou deixe seu contato que eu retorno</div>
+
+    <form class="lead-form" id="form-contato" novalidate>
+      <div class="linha">
+        <div>
+          <label for="f-nome">Seu nome</label>
+          <input id="f-nome" name="nome" required autocomplete="name" placeholder="Como devo te chamar?" />
+        </div>
+        <div>
+          <label for="f-whats">WhatsApp</label>
+          <input id="f-whats" name="whatsapp" required autocomplete="tel" inputmode="tel" placeholder="(00) 00000-0000" />
+        </div>
+      </div>
+      <label for="f-msg">O que você precisa resolver?</label>
+      <textarea id="f-msg" name="mensagem" placeholder="Uma ideia geral já basta — eu volto com as perguntas."></textarea>
+
+      <div class="isca" aria-hidden="true">
+        <label for="f-site">Não preencha este campo</label>
+        <input id="f-site" name="site" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <button class="btn btn-onink" type="submit">Enviar contato</button>
+      <p class="form-aviso" id="form-aviso" role="status" aria-live="polite"></p>
+    </form>
   </div>
 </section>
 
@@ -632,7 +699,7 @@
     <div class="foot-grid">
       <div class="foot-brand">
         <div class="brand"><svg class="mark" aria-hidden="true"><use href="#lion"/></svg> Leão Martins</div>
-        <p>Desenvolvedor de software sob medida, criador de sites e consultor de TI. Baseado em Mato Grosso do Sul, atendendo todo o Brasil.</p>
+        <p data-cms="rodape.texto">Desenvolvedor de software sob medida, criador de sites e consultor de TI. Baseado em Mato Grosso do Sul, atendendo todo o Brasil.</p>
       </div>
       <div class="foot-col">
         <h4>Navegação</h4>
@@ -681,6 +748,107 @@
       ans.style.maxHeight = h + 'px';
     });
   });
+</script>
+
+<!-- ================= MEDIÇÃO E FORMULÁRIO =================
+     Fala com /c e /f/lead na propria origem — o nginx repassa as duas rotas para
+     o painel (ver deploy/README.md). Mesma origem significa: sem preflight de
+     CORS, sem cookie de terceiro, e sem cair em lista de bloqueio de rastreador,
+     que e onde 20-30% da medicao se perde quando se usa script externo.
+
+     Nao ha cookie nem localStorage aqui: o visitante e identificado no servidor
+     por um hash com sal que gira todo dia. Por isso a pagina nao pede consentimento
+     de cookie — nao ha nenhum. -->
+<script>
+(function(){
+  var utm = {};
+  new URLSearchParams(location.search).forEach(function(v, k){
+    if (k.indexOf('utm_') === 0) utm[k] = v;
+  });
+
+  function enviar (corpo) {
+    try {
+      fetch('/c', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(corpo),
+        // keepalive deixa a requisicao terminar mesmo com a aba fechando —
+        // e o que faz o registro de duracao chegar.
+        keepalive: true
+      }).catch(function(){});
+    } catch (e) {}
+  }
+
+  var caminho = location.pathname + location.hash;
+  enviar({ caminho: caminho, referrer: document.referrer, utm: utm });
+
+  /* Um listener no documento em vez de um por botao: o FAQ e os CTAs sao muitos,
+     e delegar sobrevive a qualquer bloco novo que o painel publique depois. */
+  document.addEventListener('click', function (ev) {
+    var a = ev.target.closest && ev.target.closest('a[href*="wa.me"], a[href^="tel:"]');
+    if (!a) return;
+    var secao = a.closest('section, header, footer');
+    enviar({
+      tipo: 'evento',
+      evento: a.getAttribute('href').indexOf('tel:') === 0 ? 'telefone_clique' : 'whatsapp_clique',
+      alvo: a.classList.contains('fab') ? 'flutuante' : (secao && (secao.id || secao.tagName.toLowerCase())) || 'pagina',
+      caminho: caminho
+    });
+  });
+
+  var entrada = Date.now();
+  addEventListener('pagehide', function () {
+    enviar({ tipo: 'saida', caminho: caminho, duracao_s: Math.round((Date.now() - entrada) / 1000) });
+  });
+
+  /* -------------------------------------------------- formulario de contato */
+  var form = document.getElementById('form-contato');
+  if (!form) return;
+  var aviso = document.getElementById('form-aviso');
+  var botao = form.querySelector('button[type=submit]');
+
+  form.addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var dados = Object.fromEntries(new FormData(form).entries());
+
+    if (!dados.nome.trim() || !dados.whatsapp.trim()) {
+      aviso.className = 'form-aviso erro';
+      aviso.textContent = 'Preencha seu nome e um WhatsApp para eu conseguir retornar.';
+      return;
+    }
+
+    botao.disabled = true;
+    botao.textContent = 'Enviando…';
+    aviso.className = 'form-aviso';
+    aviso.textContent = '';
+
+    fetch('/f/lead', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(Object.assign(dados, {
+        pagina: caminho, referrer: document.referrer, utm: utm
+      }))
+    })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j } }) })
+      .then(function (res) {
+        if (!res.ok) throw new Error(res.j.erro || 'falhou');
+        form.reset();
+        aviso.className = 'form-aviso ok';
+        aviso.textContent = 'Recebi seu contato. Retorno pelo WhatsApp assim que possível.';
+      })
+      .catch(function (e) {
+        aviso.className = 'form-aviso erro';
+        // O WhatsApp e a saida quando o envio falha: ninguem deveria perder o
+        // contato porque o painel estava fora do ar.
+        aviso.innerHTML = 'Não consegui enviar agora. Me chame direto no ' +
+          '<a href="https://wa.me/5567993103403" target="_blank" rel="noopener">WhatsApp</a>.';
+      })
+      .finally(function () {
+        botao.disabled = false;
+        botao.textContent = 'Enviar contato';
+      });
+  });
+})();
 </script>
 
 <!-- Dados estruturados. Só fatos verificáveis: nada de nota, avaliação ou

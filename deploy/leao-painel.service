@@ -1,0 +1,44 @@
+# API do painel — /etc/systemd/system/leao-painel.service
+#
+#   sudo cp deploy/leao-painel.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now leao-painel
+#   sudo systemctl status leao-painel
+#   journalctl -u leao-painel -f
+#
+# O servico roda como `link`, o mesmo usuario do deploy, porque ele precisa
+# escrever /var/www/leaomartins/index.html ao publicar. Se preferir um usuario
+# proprio, ele tem de ter permissao de escrita nesse diretorio — senao o botao
+# Publicar falha com EACCES.
+
+[Unit]
+Description=API do painel de leaomartins.com.br
+After=network.target postgresql.service
+Wants=postgresql.service
+
+[Service]
+Type=simple
+User=link
+WorkingDirectory=/opt/leao-painel/api
+EnvironmentFile=/opt/leao-painel/api/.env
+ExecStart=/usr/bin/node src/servidor.js
+Restart=always
+RestartSec=5
+
+# O disco esta em 89%: sem limite, o log de um erro em laco enche a particao e
+# derruba os outros 14 sites junto.
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=leao-painel
+
+# Endurecimento. ReadWritePaths abre a excecao exata de que o publicar precisa;
+# ProtectSystem=strict deixa o resto do sistema somente leitura para o processo.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/www/leaomartins /opt/leao-painel
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

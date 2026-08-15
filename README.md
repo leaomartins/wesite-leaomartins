@@ -7,8 +7,14 @@ no WhatsApp.
 ## Como funciona
 
 Site estático de **um único arquivo**: [`index.html`](index.html), com CSS embutido e
-um bloco pequeno de JavaScript vanilla (apenas o acordeão do FAQ). Sem build, sem
-dependências — a única requisição externa é o Google Fonts (Sora + Manrope).
+JavaScript vanilla (o acordeão do FAQ, a medição de acesso e o formulário de
+contato). Sem build, sem dependências — a única requisição externa é o Google
+Fonts (Sora + Manrope).
+
+Desde o painel, esse arquivo tem dois papéis: é a **página** e é o **template**.
+Os atributos `data-cms` marcam o que o painel pode reescrever, e o texto escrito
+neles é o valor padrão — sem banco e sem painel, a página continua abrindo igual.
+Ver [PAINEL.md](PAINEL.md).
 
 Para visualizar localmente, abra o arquivo no navegador ou rode:
 
@@ -118,6 +124,16 @@ que existe — nunca publicar texto fictício.
       com nome e empresa reais — nunca texto fictício.
 - [x] **Imagem de compartilhamento**: `og-image.png` (1200×630) publicada e referenciada.
 - [ ] Remover os blocos `.fill-note` (e a regra CSS correspondente) depois de preencher.
+
+## Painel
+
+`painel.leaomartins.com.br` — conteúdo, projetos, leads, medição e SEO.
+Instalação, rotina e o que ainda não existe: [PAINEL.md](PAINEL.md).
+
+- `api/` — Fastify + PostgreSQL, escutando só em `127.0.0.1:4010`
+- `painel/` — SPA React servida como estático
+- `db/schema.sql` — schema `leao`
+- `deploy/` — vhosts do nginx e a unit do systemd
 
 ## Contato
 
